@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpreting Ecological Signals in Image Representations</title>
+<meta name="description" content="An interactive exploration of what four vision encoders learn about snow and vegetation from bird photographs.">
+<link rel="stylesheet" href="style.css">
+<script defer src="data/project.js"></script>
+<script defer src="data/photos.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast"><a href="#" class="brand"><span></span> EcoContext-Bird</a><nav aria-label="Sections"><a href="#photo">Photo explorer</a><a href="#compare">Encoders</a><a href="#ranking">Top-K</a><a href="#depth">Depth</a><a href="#methods">Methods</a></nav></header>
+<main>
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow">CSCE 689 · Advanced Computer Vision</div><h1>What do vision models see <em>beyond the bird?</em></h1><p>Explore how sparse features in four vision encoders respond to snow, vegetation, and the scene around a bird.</p><a class="primary" href="#photo">Explore the evidence <span aria-hidden="true">↘</span></a></div>
+<figure class="hero-photo"><img id="hero-image" src="assets/shrike.jpg" alt="Great Gray Shrike standing in snow in front of reeds"><figcaption><span id="hero-bird">Great Gray Shrike</span><span id="hero-credit">Photo: tomegatherion · CC BY</span></figcaption><div id="hero-picker" class="hero-picker" aria-label="Featured photos"></div></figure>
+</section>
+<div class="facts"><div><strong>225,853</strong><span>matched photographs</span></div><div><strong>4</strong><span>frozen vision encoders</span></div><div><strong>32 / 8,192</strong><span>features retained per photo</span></div></div>
+<section id="photo" class="section">
+<div class="eyebrow">Photo explorer</div><h2>Which pixels change a feature?</h2><p class="intro">Choose a photo case, then switch between crops, image edits, and local blur maps.</p>
+<div id="scenario-grid" class="scenario-grid" aria-label="Photo cases"></div>
+<div class="toolbar scene-selector"><label for="scene">Scene</label><select id="scene"><option value="shrike">Great Gray Shrike · snow</option><option value="woodpecker">Gray-headed Woodpecker · snow pair</option><option value="snipe">Wilson’s Snipe · counterexample</option><option value="starling">European Starling · vegetation</option><option value="tit">Azure Tit · vegetation</option></select></div>
+<div class="photo-workbench"><div class="photo-stage"><img id="base-photo" alt="" width="640" height="640"><img id="overlay-photo" alt="" width="640" height="640"><div id="blur-window" class="blur-window" hidden aria-hidden="true"></div><div id="photo-badge" class="badge"></div></div><div class="photo-controls"><div id="views" class="chips" aria-label="Photo view"></div><div class="stat-line" id="photo-stats" aria-live="polite"></div><p id="photo-explanation"></p><div id="overlay-control"><label for="opacity">Map opacity <output id="opacity-value">100%</output></label><input id="opacity" type="range" min="0" max="100" value="100"><div class="key"><span><i class="orange"></i> Blur lowers score</span><span><i class="violet"></i> Blur raises score</span></div></div><p class="note" id="photo-credit"></p></div></div>
+</section>
+<section id="compare" class="section compare-section">
+<div class="eyebrow">Encoder comparison</div><h2>Two photos, four encoders</h2>
+<p class="intro">Choose an encoder to compare its selected latent on two Black-capped Chickadee photos from the same H3 cell. Switch between the photos and their blur maps.</p>
+<div class="comparison-controls">
+<div class="chips" id="encoder-choices" aria-label="Encoder"></div>
+<div class="chips" id="comparison-views" aria-label="Comparison view"><button type="button" data-mode="map" aria-pressed="true">Blur maps</button><button type="button" data-mode="photo" aria-pressed="false">Original photos</button></div>
+</div>
+<div id="comparison-grid" class="comparison-grid" aria-live="polite"></div>
+<p class="note"><span class="key"><span><i class="orange"></i> Blur lowers score</span><span><i class="violet"></i> Blur raises score</span></span> Colors use a shared scale within each encoder. MAE’s example is a diagnostic latent. Photo credits are listed with each image.</p>
+</section>
+<section id="ranking" class="section alternate">
+<div class="eyebrow">Sparse encoding</div><h2>One photo, 8,192 scores</h2><p class="intro">The SAE scores the shrike image from its embedding. The snow screen uses metadata across photos afterward.</p>
+<div class="control-row"><label for="k">Keep the top <output id="k-value">32</output> scores</label><input id="k" type="range" min="1" max="64" value="32"><button id="reset-k" type="button">Reset to trained K</button></div>
+<canvas id="rank-all" role="img" aria-label="All 8192 signed SAE scores in descending order"></canvas>
+<div class="chart-caption">All ranks · signed scores before rectification and Top-K</div>
+<canvas id="rank-zoom" role="img" aria-label="Zoomed bar chart of the first 72 latent scores with the current cutoff"></canvas>
+<div class="rank-note"><p id="cutoff" aria-live="polite"></p><p><strong>Latent 5541:</strong> rank 2 in this photo, strongest replicated snow association in the pilot screen. Validation snow effect was +0.69 for 5541 and −0.03 for rank‑1 latent 923.</p></div>
+<p class="note">Moving the slider changes which saved scores are retained. The checkpoint was trained with K = 32.</p>
+</section>
+<section id="depth" class="section">
+<div class="eyebrow">Cohort results</div><h2>Where does the signal emerge?</h2><p class="intro">Compare the four encoders by block, region, and environmental target. Select a cell to read its exact effect size or probe result.</p>
+<div class="toolbar filter-bar"><label>Target <select id="target"><option value="snow">Snow</option><option value="ndvi_snowfree">Snow-free vegetation</option><option value="mndwi">Water index</option></select></label><label>Region <select id="region"><option value="all">All patches</option><option value="bird">Bird patches</option><option value="bg">Background patches</option></select></label><label>Measure <select id="measure"><option value="effects">SAE effect size</option><option value="probes">Dense probe gain</option></select></label></div>
+<div class="table-scroll"><table id="depth-grid"></table></div><p class="result-detail" id="depth-detail" aria-live="polite"></p><p class="note" id="depth-note"></p>
+</section>
+<section id="methods" class="section alternate">
+<div class="eyebrow">Methods</div><h2>From observation to feature</h2>
+<div class="steps"><article><h3>Link the observation</h3><p>Attach ERA5-Land and Landsat metadata to bird photos. Hold out whole H3 resolution-4 cells.</p></article><article><h3>Read the encoder</h3><p>Pool patch tokens at selected blocks. The mask selects tokens after the frozen encoder processes the full crop.</p></article><article><h3>Screen and intervene</h3><p>Train an SAE on embeddings. Screen the learned features with metadata, then re-encode blurred or obscured crops.</p></article></div>
+<p class="note">The demo explores precomputed results and released photo examples. Grid measurements describe the area around an observation. The depth comparisons are exploratory on a previously inspected holdout.</p>
+</section>
+</main>
+<footer><div><strong>Interpreting Ecological Signals in Image Representations</strong><br>Mayesh Mohapatra · Texas A&amp;M University</div><a href="CREDITS.md">Photo credits ↗</a></footer>
+</body>
+</html>
